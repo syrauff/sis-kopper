@@ -31,13 +31,13 @@
                 <ul class="space-y-2 text-gray-300">
                     <li>Email: info@SIS-KOPPER.com</li>
                     <li>Telepon: (021) 1234-5678</li>
-                    <li>Alamat: Jakarta, Indonesia</li>
+                    <li>Alamat: Gorontalo, Indonesia</li>
                 </ul>
             </div>
         </div>
 
         <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-300">
-            <p>&copy; 2024 SIS-KOPPER. Semua hak dilindungi.</p>
+            <p>&copy; 2025 SIS-KOPPER.</p>
         </div>
     </div>
 </footer>

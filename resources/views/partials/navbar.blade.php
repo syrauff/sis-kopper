@@ -2,13 +2,9 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between items-center h-16">
             <div class="flex items-center">
-                <div class="flex-shrink-0 flex items-center">
-                    <svg class="h-8 w-8 text-indigo-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
-                        </path>
-                    </svg>
-                    <span class="text-xl font-bold text-gray-800">SIS-KOPPER</span>
+                <div class=" flex items-center">
+                    <img class="w-8 mr-2" src="{{ asset('images/logo_prov.png') }}" alt="Logo">
+                    <span class="text-xl font-bold text-violet-900 my-auto">SIS-KOPPER</span>
                 </div>
             </div>
             <div class="hidden md:block">
@@ -24,6 +20,8 @@
                             class="bg-indigo-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-indigo-700 transition-colors">Masuk</button>
                     @endguest
                     @auth
+                        <a href="{{ route('dashboard') }}"
+                            class="text-indigo-500 hover:text-indigo-800 px-3 py-2 rounded-md text-sm font-medium transition-colors ring">Dashboard</a>
                         <button type="button" onclick="showLogoutModal()"
                             class="bg-red-500 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-red-600 transition-colors">
                             Keluar
@@ -55,6 +53,8 @@
                     class="block w-full text-left bg-indigo-600 text-white px-3 py-2 rounded-md text-base font-medium hover:bg-indigo-700">Masuk</button>
             @endguest
             @auth
+                <a href="{{ route('dashboard') }}"
+                            class="text-indigo-500 hover:text-indigo-800 px-3 py-2 rounded-md text-sm font-medium transition-colors ring">Dashboard</a>
                 <button type="button" onclick="showLogoutModal()"
                     class="bg-red-500 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-red-600 transition-colors">
                     Keluar

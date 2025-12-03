@@ -19,11 +19,6 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-5 5v-5zM4 19h6v-7a1 1 0 011-1h4a1 1 0 011 1v7h6M4 10l8-8 8 8"></path>
                 </svg>
                 
-                @php $notificationCount = 3; @endphp @if(isset($notificationCount) && $notificationCount > 0)
-                    <span class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
-                        {{ $notificationCount }}
-                    </span>
-                @endif
             </button>
             
             <div class="flex items-center space-x-3">
