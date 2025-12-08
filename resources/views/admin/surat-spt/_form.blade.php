@@ -53,15 +53,66 @@
         @enderror
     </div>
 
-    <div>
-        <label for="pegawai_diperintahkan" class="block text-sm font-medium text-gray-700 mb-1">Pegawai yang Diperintahkan <span class="text-red-500">*</span></label>
-        <div class="bg-gray-50 rounded-md p-3 border border-gray-200">
-            <textarea name="pegawai_diperintahkan" id="pegawai_diperintahkan" rows="4" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all" required placeholder="Tuliskan satu nama per baris...">{{ old('pegawai_diperintahkan', $surat->pegawai_diperintahkan ?? '') }}</textarea>
-            <div class="mt-2 flex items-start text-xs text-gray-500">
-                <svg class="h-4 w-4 mr-1 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                <span>Tips: Gunakan baris baru (Enter) untuk memisahkan nama pegawai.</span>
+    <div class="mb-4">
+        <label class="block text-sm font-medium text-gray-700 mb-2">
+            Pegawai yang Diperintahkan <span class="text-red-500">*</span>
+        </label>
+
+        <div class="bg-gray-50 rounded-md border border-gray-200 p-4">
+            
+            {{-- Input Pencarian Cepat --}}
+            <input type="text" id="searchPegawai" placeholder="Cari nama pegawai..." 
+                class="w-full px-3 py-2 mb-3 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                onkeyup="filterPegawai()">
+
+            @php
+                // Mengambil data string dari database (misal: "Budi\nAni\nJoko") dan memecahnya jadi array
+                $list_nama_tersimpan = isset($surat) ? explode("\n", $surat->pegawai_diperintahkan) : [];
+                
+                // Bersihkan spasi berlebih (trim) agar pencocokan akurat
+                $list_nama_tersimpan = array_map('trim', $list_nama_tersimpan);
+            @endphp
+            
+        {{-- Area Checkbox dengan Scroll --}}
+            <div class="max-h-60 overflow-y-auto border border-gray-300 rounded-md bg-white p-3">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2" id="listPegawai">
+                    @foreach($pegawais as $pegawai)
+                        <div class="flex items-start p-2 hover:bg-teal-50 rounded-md transition-colors pegawai-item">
+                            <div class="flex items-center h-5">
+                                <input id="pegawai_{{ $pegawai->id }}" 
+                                    name="pegawai_diperintahkan[]" 
+                                    value="{{ $pegawai->id }}" 
+                                    type="checkbox" 
+                                    class="checkbox-pegawai focus:ring-teal-500 h-4 w-4 text-teal-600 border-gray-300 rounded"
+                                    onchange="updateCount()"
+                                    
+                                    {{-- LOGIKA BARU: --}}
+                                    {{-- 1. Cek jika validasi error (old input pake ID) --}}
+                                    @if(is_array(old('pegawai_diperintahkan')) && in_array($pegawai->id, old('pegawai_diperintahkan'))) 
+                                        checked 
+                                    {{-- 2. Cek database (Mode Edit): Apakah NAMA pegawai ini ada di daftar nama yang disimpan? --}}
+                                    @elseif(in_array($pegawai->nama, $list_nama_tersimpan)) 
+                                        checked 
+                                    @endif
+                                    >
+                            </div>
+                            <div class="ml-3 text-sm">
+                                <label for="pegawai_{{ $pegawai->id }}" class="font-medium text-gray-700 cursor-pointer nama-pegawai">
+                                    {{ $pegawai->nama }}
+                                </label>
+                                <p class="text-gray-500 text-xs">{{ $pegawai->jabatan ?? '-' }}</p>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+            
+            <div class="mt-2 text-xs text-gray-500 flex justify-between">
+                <span>Dapat memilih lebih dari satu.</span>
+                <span id="countSelected">0 dipilih</span>
             </div>
         </div>
+
         @error('pegawai_diperintahkan')
             <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
         @enderror
@@ -85,3 +136,34 @@
         {{ isset($surat) ? 'Simpan Perubahan' : 'Simpan SPT' }}
     </button>
 </div>
+
+<script>
+    // Fungsi 1: Filter Pencarian Nama
+    function filterPegawai() {
+        let input = document.getElementById('searchPegawai');
+        let filter = input.value.toLowerCase();
+        let items = document.getElementsByClassName('pegawai-item');
+
+        for (let i = 0; i < items.length; i++) {
+            let label = items[i].getElementsByClassName('nama-pegawai')[0];
+            let txtValue = label.textContent || label.innerText;
+            if (txtValue.toLowerCase().indexOf(filter) > -1) {
+                items[i].style.display = "";
+            } else {
+                items[i].style.display = "none";
+            }
+        }
+    }
+
+    // Fungsi 2: Menghitung Berapa Checkbox yang Dipilih
+    function updateCount() {
+        let checkboxes = document.querySelectorAll('.checkbox-pegawai:checked');
+        let count = checkboxes.length;
+        document.getElementById('countSelected').innerText = count + " dipilih";
+    }
+
+    // Jalankan hitungan saat halaman pertama kali dimuat (untuk mode Edit)
+    document.addEventListener("DOMContentLoaded", function() {
+        updateCount();
+    });
+</script>

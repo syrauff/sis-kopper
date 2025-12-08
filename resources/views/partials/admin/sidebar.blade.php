@@ -82,6 +82,15 @@
                 </svg>
                 Surat Telaah
             </a>
+
+            <a href="{{ route('pegawai.index') }}"
+                class="nav-item flex items-center px-4 py-3 rounded-lg hover:bg-indigo-50 hover:text-indigo-600 transition-colors
+                {{ request()->routeIs('pegawai.*') ? 'bg-indigo-50 text-indigo-600' : 'text-gray-700' }}">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mr-3">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5a3.375 3.375 0 0 0-3.375 3.375v2.625m9.75 4.125c.621 0 1.125-.504 1.125-1.125V11.25c0-.621-.504-1.125-1.125-1.125h-9.75c-.621 0-1.125.504-1.125 1.125v6.375c0 .621.504 1.125 1.125 1.125h9.75Z" />
+                </svg>
+                Pegawai
+            </a>
             @endif
         </div>
     </nav>

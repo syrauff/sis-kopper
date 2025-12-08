@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use Carbon\Carbon;
+use App\Models\Pegawai;
 use App\Models\SuratSppd;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -39,7 +40,9 @@ class SuratSppdController extends Controller
      */
     public function create()
     {
-        return view('admin.surat-sppd.create');
+        $pegawais = Pegawai::orderBy('nama', 'asc')->get();
+
+        return view('admin.surat-sppd.create', compact('pegawais'));
     }
 
     /**
@@ -51,10 +54,17 @@ class SuratSppdController extends Controller
             'tanggal_surat' => 'required|date',
             'tujuan' => 'required|string|max:255',
             'maksud_perjalanan' => 'required|string',
-            'pegawai_diperintahkan' => 'required|string',
+            'pegawai_diperintahkan' => 'required|array',
+            'pegawai_diperintahkan.*' => 'exists:pegawais,id',
             'lama_perjalanan' => 'required|string|max:255',
             'keterangan' => 'nullable|string',
         ]);
+
+        $nama_pegawai_array = Pegawai::whereIn('id', $request->pegawai_diperintahkan)
+                                 ->pluck('nama')
+                                 ->toArray();
+
+        $validatedData['pegawai_diperintahkan'] = implode("\n", $nama_pegawai_array);
 
         $tahunIni = Carbon::parse($request->tanggal_surat)->year;
         $lastAgenda = SuratSppd::whereYear('tanggal_surat', $tahunIni)
@@ -80,11 +90,12 @@ class SuratSppdController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(SuratSppd $suratSppd)
+    public function edit($id)
     {
-        return view('admin.surat-sppd.edit', [
-            'surat' => $suratSppd
-        ]);
+        $surat = SuratSppd::find($id);
+        $pegawais = Pegawai::orderBy('nama', 'asc')->get();
+
+        return view('admin.surat-sppd.edit', compact('surat', 'pegawais'));
     }
 
     /**
@@ -96,10 +107,17 @@ class SuratSppdController extends Controller
             'tanggal_surat' => 'required|date',
             'tujuan' => 'required|string|max:255',
             'maksud_perjalanan' => 'required|string',
-            'pegawai_diperintahkan' => 'required|string',
+            'pegawai_diperintahkan' => 'required|array',
+            'pegawai_diperintahkan.*' => 'exists:pegawais,id',
             'lama_perjalanan' => 'required|string|max:255',
             'keterangan' => 'nullable|string',
         ]);
+
+        $nama_pegawai_array = Pegawai::whereIn('id', $request->pegawai_diperintahkan)
+                                 ->pluck('nama')
+                                 ->toArray();
+
+        $validatedData['pegawai_diperintahkan'] = implode("\n", $nama_pegawai_array);
 
         if ($request->filled('tanggal_surat')) {
             $tahunBaru = Carbon::parse($request->tanggal_surat)->year;

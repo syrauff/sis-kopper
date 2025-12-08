@@ -30,6 +30,7 @@ Route::middleware(['auth'])->group(function () {
     Route::resource('surat-spt', SuratSptController::class);
     Route::resource('surat-sppd', SuratSppdController::class);
     Route::resource('surat-telaah', SuratTelaahController::class);
+    Route::resource('pegawai', App\Http\Controllers\Admin\PegawaiController::class);
 
     Route::resource('surat-masuk.disposisi', DisposisiController::class)
         ->shallow() // Membuat route edit, show, update, destroy tidak nested
