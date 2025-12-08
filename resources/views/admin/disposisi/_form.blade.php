@@ -4,7 +4,7 @@
     <dl class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
         <div>
             <dt class="text-sm font-medium text-gray-500">Surat Dari</dt>
-            <dd class="text-base font-semibold text-gray-900">{{ $surat->pengirim }}</dd>
+            <dd class="text-base font-semibold text-gray-900">{{ $surat->alamat_pengirim }}</dd>
         </div>
         <div>
             <dt class="text-sm font-medium text-gray-500">Nomor Surat</dt>
