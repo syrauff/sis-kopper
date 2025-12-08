@@ -13,14 +13,11 @@ return new class extends Migration
     {
         Schema::create('surat_keluars', function (Blueprint $table) {
             $table->id();
-            $table->string('nomor_surat'); // -> 'no'
-            $table->date('tanggal_surat'); // -> 'hari/tanggal'
-            $table->string('tujuan'); // Untuk di tabel (misal: Gubernur Jawa Barat)
-            $table->text('alamat_penerima'); // -> 'alamat penerima'
+            $table->smallInteger('nomor_surat');
+            $table->date('tanggal_surat'); 
+            $table->string('tujuan'); 
             $table->string('perihal');
             $table->text('keterangan')->nullable();
-            $table->string('status')->default('Draft'); // Misal: Draft, Terkirim
-            $table->string('file_surat')->nullable(); // Path ke file
             $table->timestamps();
         });
     }

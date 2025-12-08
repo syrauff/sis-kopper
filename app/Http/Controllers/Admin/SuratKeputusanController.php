@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use App\Models\SuratKeputusan;
 use Illuminate\Validation\Rule;
@@ -13,10 +14,25 @@ class SuratKeputusanController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $suratList = SuratKeputusan::latest()->paginate(10);
-        return view('admin.surat-keputusan.index', compact('suratList'));
+        $query = SuratKeputusan::query();
+
+        // 2. Cek apakah ada filter tanggal
+        if ($request->filled('start_date') && $request->filled('end_date')) {
+            $query->whereBetween('tanggal_surat', [
+                $request->start_date, 
+                $request->end_date
+            ]);
+        }
+
+        $suratKeputusanList = $query->latest()
+                                ->paginate(10)
+                                ->withQueryString(); 
+        
+        return view('admin.surat-keputusan.index', [
+            'suratKeputusanList' => $suratKeputusanList
+        ]);
     }
 
     /**
@@ -32,15 +48,18 @@ class SuratKeputusanController extends Controller
      */
     public function store(Request $request)
     {
+        
         $validatedData = $request->validate([
-            'nomor_surat' => 'required|string|max:255|unique:surat_keputusans',
             'tanggal_surat' => 'required|date',
             'penerima' => 'required|string|max:255',
             'perihal' => 'required|string|max:255',
             'keterangan' => 'nullable|string',
-            'status' => 'required|string|in:Draft,Ditetapkan',
         ]);
 
+        $tahunIni = Carbon::parse($request->tanggal_surat)->year;
+        $lastAgenda = SuratKeputusan::whereYear('tanggal_surat', $tahunIni)
+            ->max('nomor_surat');
+        $validatedData['nomor_surat'] = $lastAgenda ? $lastAgenda + 1 : 1;
 
         SuratKeputusan::create($validatedData);
 
@@ -75,19 +94,23 @@ class SuratKeputusanController extends Controller
     public function update(Request $request, SuratKeputusan $suratKeputusan)
     {
         $validatedData = $request->validate([
-            'nomor_surat' => [
-                'required',
-                'string',
-                'max:255',
-                Rule::unique('surat_keputusans')->ignore($suratKeputusan->id),
-            ],
             'tanggal_surat' => 'required|date',
             'penerima' => 'required|string|max:255',
             'perihal' => 'required|string|max:255',
             'keterangan' => 'nullable|string',
-            'status' => 'required|string|in:Draft,Ditetapkan',
         ]);
 
+        if ($request->filled('tanggal_surat')) {
+            $tahunBaru = Carbon::parse($request->tanggal_surat)->year;
+            $tahunLama = Carbon::parse($suratKeputusan->tanggal_surat)->year;
+
+            // 2. Cek apakah tahunnya BERBEDA
+            if ($tahunBaru != $tahunLama) {
+                $lastAgenda = SuratKeputusan::whereYear('tanggal_surat', $tahunBaru)
+                    ->max('nomor_surat');
+                $validatedData['nomor_surat'] = $lastAgenda ? $lastAgenda + 1 : 1;
+            }
+        }
 
         $suratKeputusan->update($validatedData);
 

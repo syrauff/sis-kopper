@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use Carbon\Carbon;
 use App\Models\SuratTelaah;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -12,10 +13,25 @@ class SuratTelaahController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $suratList = SuratTelaah::latest()->paginate(10);
-        return view('admin.surat-telaah.index', compact('suratList'));
+        $query = SuratTelaah::query();
+
+        // 2. Cek apakah ada filter tanggal
+        if ($request->filled('start_date') && $request->filled('end_date')) {
+            $query->whereBetween('tanggal_surat', [
+                $request->start_date, 
+                $request->end_date
+            ]);
+        }
+
+        $suratList = $query->latest()
+                                ->paginate(10)
+                                ->withQueryString(); 
+        
+        return view('admin.surat-telaah.index', [
+            'suratList' => $suratList
+        ]);
     }
 
     /**
@@ -32,18 +48,15 @@ class SuratTelaahController extends Controller
     public function store(Request $request)
     {
         $validatedData = $request->validate([
-            'nomor_surat' => 'required|string|max:255|unique:surat_telaahs',
             'tanggal_surat' => 'required|date',
             'jenis_kegiatan' => 'required|string|max:255',
             'keterangan' => 'nullable|string',
-            'status' => 'required|string|in:Draft,Selesai',
-            'file_surat' => 'nullable|file|mimes:pdf,doc,docx|max:2048',
         ]);
 
-        if ($request->hasFile('file_surat')) {
-            $filePath = $request->file('file_surat')->store('public/surat-telaah');
-            $validatedData['file_surat'] = $filePath;
-        }
+        $tahunIni = Carbon::parse($request->tanggal_surat)->year;
+        $lastAgenda = SuratTelaah::whereYear('tanggal_surat', $tahunIni)
+            ->max('nomor_surat');
+        $validatedData['nomor_surat'] = $lastAgenda ? $lastAgenda + 1 : 1;
 
         SuratTelaah::create($validatedData);
 
@@ -77,26 +90,22 @@ class SuratTelaahController extends Controller
     public function update(Request $request, SuratTelaah $suratTelaah)
     {
         $validatedData = $request->validate([
-            'nomor_surat' => [
-                'required',
-                'string',
-                'max:255',
-                Rule::unique('surat_telaahs')->ignore($suratTelaah->id),
-            ],
             'tanggal_surat' => 'required|date',
             'jenis_kegiatan' => 'required|string|max:255',
             'keterangan' => 'nullable|string',
-            'status' => 'required|string|in:Draft,Selesai',
-            // 'file_surat' => 'nullable|file|mimes:pdf,doc,docx|max:2048',
         ]);
 
-        // if ($request->hasFile('file_surat')) {
-        //     if ($suratTelaah->file_surat) {
-        //         Storage::delete($suratTelaah->file_surat);
-        //     }
-        //     $filePath = $request->file('file_surat')->store('public/surat-telaah');
-        //     $validatedData['file_surat'] = $filePath;
-        // }
+        if ($request->filled('tanggal_surat')) {
+            $tahunBaru = Carbon::parse($request->tanggal_surat)->year;
+            $tahunLama = Carbon::parse($suratTelaah->tanggal_surat)->year;
+
+            // 2. Cek apakah tahunnya BERBEDA
+            if ($tahunBaru != $tahunLama) {
+                $lastAgenda = SuratTelaah::whereYear('tanggal_surat', $tahunBaru)
+                    ->max('nomor_spt');
+                $validatedData['nomor_spt'] = $lastAgenda ? $lastAgenda + 1 : 1;
+            }
+        }
 
         $suratTelaah->update($validatedData);
 

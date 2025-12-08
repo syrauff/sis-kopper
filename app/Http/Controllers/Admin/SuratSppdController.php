@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use Carbon\Carbon;
 use App\Models\SuratSppd;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -12,10 +13,25 @@ class SuratSppdController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $suratList = SuratSppd::latest()->paginate(10);
-        return view('admin.surat-sppd.index', compact('suratList'));
+        $query = SuratSppd::query();
+
+        // 2. Cek apakah ada filter tanggal
+        if ($request->filled('start_date') && $request->filled('end_date')) {
+            $query->whereBetween('tanggal_surat', [
+                $request->start_date, 
+                $request->end_date
+            ]);
+        }
+
+        $suratList = $query->latest()
+                                ->paginate(10)
+                                ->withQueryString(); 
+        
+        return view('admin.surat-sppd.index', [
+            'suratList' => $suratList
+        ]);
     }
 
     /**
@@ -32,15 +48,18 @@ class SuratSppdController extends Controller
     public function store(Request $request)
     {
         $validatedData = $request->validate([
-            'nomor_sppd' => 'required|string|max:255|unique:surat_sppds',
             'tanggal_surat' => 'required|date',
             'tujuan' => 'required|string|max:255',
             'maksud_perjalanan' => 'required|string',
             'pegawai_diperintahkan' => 'required|string',
             'lama_perjalanan' => 'required|string|max:255',
             'keterangan' => 'nullable|string',
-            'status' => 'required|string|in:Draft,Selesai',
         ]);
+
+        $tahunIni = Carbon::parse($request->tanggal_surat)->year;
+        $lastAgenda = SuratSppd::whereYear('tanggal_surat', $tahunIni)
+            ->max('nomor_sppd');
+        $validatedData['nomor_sppd'] = $lastAgenda ? $lastAgenda + 1 : 1;
 
         SuratSppd::create($validatedData);
 
@@ -74,20 +93,25 @@ class SuratSppdController extends Controller
     public function update(Request $request, SuratSppd $suratSppd)
     {
         $validatedData = $request->validate([
-            'nomor_sppd' => [
-                'required',
-                'string',
-                'max:255',
-                Rule::unique('surat_sppds')->ignore($suratSppd->id),
-            ],
             'tanggal_surat' => 'required|date',
             'tujuan' => 'required|string|max:255',
             'maksud_perjalanan' => 'required|string',
             'pegawai_diperintahkan' => 'required|string',
             'lama_perjalanan' => 'required|string|max:255',
             'keterangan' => 'nullable|string',
-            'status' => 'required|string|in:Draft,Selesai',
         ]);
+
+        if ($request->filled('tanggal_surat')) {
+            $tahunBaru = Carbon::parse($request->tanggal_surat)->year;
+            $tahunLama = Carbon::parse($suratSppd->tanggal_surat)->year;
+
+            // 2. Cek apakah tahunnya BERBEDA
+            if ($tahunBaru != $tahunLama) {
+                $lastAgenda = SuratSppd::whereYear('tanggal_surat', $tahunBaru)
+                    ->max('nomor_sppd');
+                $validatedData['nomor_sppd'] = $lastAgenda ? $lastAgenda + 1 : 1;
+            }
+        }
 
 
         $suratSppd->update($validatedData);

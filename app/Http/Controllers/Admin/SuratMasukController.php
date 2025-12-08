@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use Carbon\Carbon;
 use App\Models\SuratMasuk;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -13,12 +14,22 @@ class SuratMasukController extends Controller
     /**
      * Menampilkan daftar surat masuk.
      */
-    public function index()
+    public function index(Request $request)
     {
-        // 1. Ambil data (terbaru dulu) dengan pagination
-        $suratMasukList = SuratMasuk::latest()->paginate(10);
+        $query = SuratMasuk::query();
+
+        // 2. Cek apakah ada filter tanggal
+        if ($request->filled('start_date') && $request->filled('end_date')) {
+            $query->whereBetween('tanggal_diterima', [
+                $request->start_date, 
+                $request->end_date
+            ]);
+        }
+
+        $suratMasukList = $query->latest()
+                                ->paginate(10)
+                                ->withQueryString(); 
         
-        // 2. Kirim data ke view
         return view('admin.surat-masuk.index', [
             'suratMasukList' => $suratMasukList
         ]);
@@ -42,22 +53,19 @@ class SuratMasukController extends Controller
         // 1. Validasi data
         $validatedData = $request->validate([
             'nomor_surat' => 'required|string|max:255',
-            'nomor_agenda' => 'nullable|string|max:255',
             'tanggal_surat' => 'required|date',
             'tanggal_diterima' => 'required|date',
 
-            'pengirim' => 'required|string|max:255',
             'alamat_pengirim' => 'nullable|string',
-            'alamat_penerima' => 'nullable|string|max:255',
 
             'perihal' => 'required|string',
             'keterangan' => 'nullable|string',
-            'hari_tanggal_acara' => 'nullable|string|max:255',
-            
-            'status' => 'required|string|max:50',
-
         ]);
 
+        $tahunIni = Carbon::parse($request->tanggal_diterima)->year;
+        $lastAgenda = SuratMasuk::whereYear('tanggal_diterima', $tahunIni)
+            ->max('nomor_agenda');
+        $validatedData['nomor_agenda'] = $lastAgenda ? $lastAgenda + 1 : 1;
 
         // 3. Simpan data ke database
         SuratMasuk::create($validatedData);
@@ -98,40 +106,23 @@ class SuratMasukController extends Controller
     {
         // 1. Validasi data
         $validatedData = $request->validate([
-            'nomor_surat' => [
-            'required',
-            'string',
-            'max:255',
-            // Periksa unik, KECUALI untuk ID surat ini sendiri
-            Rule::unique('surat_masuks')->ignore($suratMasuk->id),
-            ],
-            'nomor_agenda' => 'nullable|string|max:255',
             'tanggal_surat' => 'required|date',
             'tanggal_diterima' => 'required|date|after_or_equal:tanggal_surat',
-            
-            // Info Pengirim & Penerima
-            'pengirim' => 'required|string|max:255',
             'alamat_pengirim' => 'nullable|string',
-            'alamat_penerima' => 'nullable|string|max:255',
-
-            // Detail Surat
             'perihal' => 'required|string',
             'keterangan' => 'nullable|string',
-            'hari_tanggal_acara' => 'nullable|string|max:255',
-
-            // File & Status
-            'status' => 'required|string|in:Diterima,Pending',
         ]);
 
-        // 2. Handle file upload (jika ada file baru)
-        if ($request->hasFile('file_scan')) {
-            // Hapus file lama jika ada
-            if ($suratMasuk->file_scan) {
-                Storage::delete($suratMasuk->file_scan);
+        if ($request->filled('tanggal_diterima')) {
+            $tahunBaru = Carbon::parse($request->tanggal_surat)->year;
+            $tahunLama = Carbon::parse($suratMasuk->tanggal_surat)->year;
+
+            // 2. Cek apakah tahunnya BERBEDA
+            if ($tahunBaru != $tahunLama) {
+                $lastAgenda = SuratMasuk::whereYear('tanggal_diterima', $tahunBaru)
+                    ->max('nomor_agenda');
+                $validatedData['nomor_agenda'] = $lastAgenda ? $lastAgenda + 1 : 1;
             }
-            // Simpan file baru
-            $filePath = $request->file('file_scan')->store('public/surat-masuk');
-            $validatedData['file_scan'] = $filePath;
         }
 
         // 3. Update data di database

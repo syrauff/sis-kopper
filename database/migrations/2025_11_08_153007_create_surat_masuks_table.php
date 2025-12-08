@@ -16,13 +16,9 @@ return new class extends Migration
             $table->string('nomor_surat');
             $table->date('tanggal_surat');
             $table->date('tanggal_diterima');
-            $table->string('pengirim');
             $table->string('perihal');
-            $table->string('status')->default('Pending');
-            $table->string('nomor_agenda')->nullable();
+            $table->smallInteger('nomor_agenda')->nullable();
             $table->text('alamat_pengirim')->nullable();
-            $table->string('alamat_penerima')->nullable();
-            $table->string('hari_tanggal_acara')->nullable();
             $table->text('keterangan')->nullable();
             $table->timestamps();
         });

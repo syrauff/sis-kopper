@@ -13,13 +13,11 @@ return new class extends Migration
     {
         Schema::create('surat_keputusans', function (Blueprint $table) {
             $table->id();
-            $table->string('nomor_surat')->unique();
-            $table->date('tanggal_surat'); // -> 'hari/tanggal'
-            $table->string('penerima'); // -> 'penerima' (bisa individu atau grup)
+            $table->smallInteger('nomor_surat');
+            $table->date('tanggal_surat'); 
+            $table->string('penerima'); 
             $table->string('perihal');
             $table->text('keterangan')->nullable();
-            $table->string('file_surat')->nullable(); // File SK (PDF/DOCX)
-            $table->string('status')->default('Draft'); // Draft, Ditetapkan
             $table->timestamps();
         });
     }

@@ -34,10 +34,6 @@
                         <dd class="text-lg font-semibold text-gray-900">{{ $surat->nomor_surat }}</dd>
                     </div>
                     <div>
-                        <dt class="text-sm font-medium text-gray-500">Pengirim</dt>
-                        <dd class="text-lg font-semibold text-gray-900">{{ $surat->pengirim }}</dd>
-                    </div>
-                    <div>
                         <dt class="text-sm font-medium text-gray-500">Tanggal Surat</dt>
                         <dd class="text-lg font-semibold text-gray-900">{{ \Carbon\Carbon::parse($surat->tanggal_surat)->translatedFormat('d F Y') }}</dd>
                     </div>
@@ -45,39 +41,9 @@
                         <dt class="text-sm font-medium text-gray-500">Tanggal Diterima</dt>
                         <dd class="text-lg font-semibold text-gray-900">{{ \Carbon\Carbon::parse($surat->tanggal_diterima)->translatedFormat('d F Y') }}</dd>
                     </div>
-                    <div>
-                        <dt class="text-sm font-medium text-gray-500">Status</dt>
-                        <dd class="text-lg font-semibold text-gray-900">
-                            <span class="px-3 py-1 text-sm font-semibold rounded-full bg-yellow-100 text-yellow-800">{{ $surat->status }}</span>
-                        </dd>
-                    </div>
                 </dl>
             </div>
 
-            <div class="md:col-span-1">
-                <h4 class="text-lg font-medium text-gray-900 mb-2">File Scan</h4>
-                @if($surat->file_scan)
-                    <div class="border border-gray-200 rounded-lg p-4">
-                        @php
-                            $extension = pathinfo($surat->file_scan, PATHINFO_EXTENSION);
-                        @endphp
-
-                        @if(in_array($extension, ['jpg', 'jpeg', 'png', 'gif']))
-                            <img src="{{ Storage::url($surat->file_scan) }}" alt="Scan Surat" class="w-full rounded-md mb-4">
-                        @elseif($extension == 'pdf')
-                            <iframe src="{{ Storage::url($surat->file_scan) }}" width="100%" height="400px" class="rounded-md mb-4"></iframe>
-                        @else
-                            <p class="text-gray-500 mb-4">Preview tidak tersedia untuk file ini.</p>
-                        @endif
-                        
-                        <a href="{{ Storage::url($surat->file_scan) }}" target="_blank" class="w-full text-center block bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors">
-                            Download File
-                        </a>
-                    </div>
-                @else
-                    <p class="text-gray-500">Tidak ada file yang di-upload.</p>
-                @endif
-            </div>
 
             <div class="md:col-span-3 mt-6">
                 <div class="flex justify-between items-center mb-4">
@@ -96,10 +62,10 @@
                                     <span class="font-bold">{{ \Carbon\Carbon::parse($disposisi->tanggal_disposisi)->translatedFormat('d F Y') }}</span>
                                 </p>
                                 <p class="text-xs text-gray-600">
-                                    Kepada: {{ implode(', ', $disposisi->diteruskan_kepada) }}
+                                    Kepada: {{ is_array($disposisi->diteruskan_kepada) ? implode(', ', $disposisi->diteruskan_kepada) : '-' }}
                                 </p>
                                 <p class="text-xs text-gray-600">
-                                    Instruksi: {{ implode(', ', $disposisi->instruksi) }}
+                                    Instruksi: {{ is_array($disposisi->instruksi) ? implode(', ', $disposisi->instruksi) : '-' }}
                                 </p>
                             </div>
                             <div>

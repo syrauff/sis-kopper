@@ -13,14 +13,13 @@ return new class extends Migration
     {
         Schema::create('surat_sppds', function (Blueprint $table) {
             $table->id();
-            $table->string('nomor_sppd')->unique();       // -> no SPPD
-            $table->date('tanggal_surat');            // -> hari/tanggal
-            $table->string('tujuan');                 // -> tujuan
-            $table->text('maksud_perjalanan');        // -> maksud perjalanan
-            $table->text('pegawai_diperintahkan');  // -> pegawai yang diperintahkan
-            $table->string('lama_perjalanan');        // -> lama perjalanan
+            $table->smallInteger('nomor_sppd');     
+            $table->date('tanggal_surat');            
+            $table->string('tujuan');                 
+            $table->text('maksud_perjalanan');        
+            $table->text('pegawai_diperintahkan');  
+            $table->string('lama_perjalanan');   
             $table->text('keterangan')->nullable();
-            $table->string('status')->default('Draft'); // Draft, Selesai
             $table->timestamps();
         });
     }

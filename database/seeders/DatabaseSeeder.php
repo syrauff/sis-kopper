@@ -31,14 +31,21 @@ class DatabaseSeeder extends Seeder
             'password' => bcrypt('password'),
         ]);
 
-        SuratMasuk::factory(50)
-            ->has(Disposisi::factory()->count(1))
-            ->create();
+        User::factory()->create([
+            'name' => 'Kepala Dinas',
+            'email' => 'kadis@gmail.com',
+            'password' => bcrypt('password'),
+            'role' => 'kadis', // Role Kadis
+        ]);
 
-        SuratMasuk::factory(50)->create();
+        // SuratMasuk::factory(50)
+        //     ->has(Disposisi::factory()->count(1))
+        //     ->create();
 
-        SuratKeluar::factory(30)->create();
-        SuratSpt::factory(25)->create();
+        // SuratMasuk::factory(50)->create();
+
+        // SuratKeluar::factory(30)->create();
+        // SuratSpt::factory(25)->create();
         // SuratSppd::factory(20)->create();
         // SuratKeputusan::factory(15)->create();
         // SuratKeterangan::factory(30)->create();

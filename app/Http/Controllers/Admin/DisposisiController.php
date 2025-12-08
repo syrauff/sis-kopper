@@ -33,9 +33,9 @@ class DisposisiController extends Controller
     public function store(Request $request, SuratMasuk $suratMasuk)
     {
         $validatedData = $request->validate([
-            'diteruskan_kepada' => 'required|array|min:1',
+            'diteruskan_kepada' => 'nullable|array|min:1',
             'diteruskan_kepada.*' => 'string', // Memastikan semua item array adalah string
-            'instruksi' => 'required|array|min:1',
+            'instruksi' => 'nullable|array|min:1',
             'instruksi.*' => 'string',
             'catatan' => 'nullable|string',
             'tanggal_disposisi' => 'required|date',

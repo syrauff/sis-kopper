@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use Carbon\Carbon;
 use App\Models\SuratKeluar;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
@@ -12,9 +13,21 @@ class SuratKeluarController extends Controller
     /**
      * Menampilkan daftar surat keluar.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $suratKeluarList = SuratKeluar::latest()->paginate(10);
+        $query = SuratKeluar::query();
+
+        // 2. Cek apakah ada filter tanggal
+        if ($request->filled('start_date') && $request->filled('end_date')) {
+            $query->whereBetween('tanggal_surat', [
+                $request->start_date, 
+                $request->end_date
+            ]);
+        }
+
+        $suratKeluarList = $query->latest()
+                                ->paginate(10)
+                                ->withQueryString(); 
         
         return view('admin.surat-keluar.index', [
             'suratKeluarList' => $suratKeluarList
@@ -37,14 +50,16 @@ class SuratKeluarController extends Controller
     {
         // 1. Validasi
         $validatedData = $request->validate([
-            'nomor_surat' => 'required|string|max:255',
             'tanggal_surat' => 'required|date',
             'tujuan' => 'required|string|max:255',
-            'alamat_penerima' => 'required|string',
             'perihal' => 'required|string',
             'keterangan' => 'nullable|string',
-            'status' => 'required|string|in:Draft,Terkirim',
         ]);
+
+        $tahunIni = Carbon::parse($request->tanggal_surat)->year;
+        $lastAgenda = SuratKeluar::whereYear('tanggal_surat', $tahunIni)
+            ->max('nomor_surat');
+        $validatedData['nomor_surat'] = $lastAgenda ? $lastAgenda + 1 : 1;
 
 
         // 3. Simpan (karena pakai $guarded, kita bisa create langsung)
@@ -82,14 +97,25 @@ class SuratKeluarController extends Controller
     {
         // 1. Validasi
         $validatedData = $request->validate([
-            'nomor_surat' => 'required|string|max:255',
             'tanggal_surat' => 'required|date',
             'tujuan' => 'required|string|max:255',
-            'alamat_penerima' => 'required|string',
             'perihal' => 'required|string',
             'keterangan' => 'nullable|string',
-            'status' => 'required|string|in:Draft,Terkirim',
         ]);
+
+        if ($request->filled('tanggal_surat')) {
+            $tahunBaru = Carbon::parse($request->tanggal_surat)->year;
+            $tahunLama = Carbon::parse($suratKeluar->tanggal_surat)->year;
+
+            // 2. Cek apakah tahunnya BERBEDA
+            if ($tahunBaru != $tahunLama) {
+                $lastAgenda = SuratKeluar::whereYear('tanggal_surat', $tahunBaru)
+                    ->max('nomor_surat');
+                $validatedData['nomor_surat'] = $lastAgenda ? $lastAgenda + 1 : 1;
+            }
+        }
+
+
 
         // 3. Update data
         $suratKeluar->update($validatedData);

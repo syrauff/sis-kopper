@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use Carbon\Carbon;
 use App\Models\SuratSpt;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -12,10 +13,25 @@ class SuratSptController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $suratList = SuratSpt::latest()->paginate(10);
-        return view('admin.surat-spt.index', compact('suratList'));
+        $query = SuratSpt::query();
+
+        // 2. Cek apakah ada filter tanggal
+        if ($request->filled('start_date') && $request->filled('end_date')) {
+            $query->whereBetween('tanggal_surat', [
+                $request->start_date, 
+                $request->end_date
+            ]);
+        }
+
+        $suratList = $query->latest()
+                                ->paginate(10)
+                                ->withQueryString(); 
+        
+        return view('admin.surat-spt.index', [
+            'suratList' => $suratList
+        ]);
     }
 
     /**
@@ -32,15 +48,18 @@ class SuratSptController extends Controller
     public function store(Request $request)
     {
         $validatedData = $request->validate([
-            'nomor_spt' => 'required|string|max:255|unique:surat_spts',
             'tanggal_surat' => 'required|date',
             'tujuan' => 'required|string|max:255',
             'maksud_perjalanan' => 'required|string',
             'pegawai_diperintahkan' => 'required|string',
             'lama_perjalanan' => 'required|string|max:255',
             'keterangan' => 'nullable|string',
-            'status' => 'required|string|in:Draft,Selesai',
         ]);
+
+        $tahunIni = Carbon::parse($request->tanggal_surat)->year;
+        $lastAgenda = SuratSpt::whereYear('tanggal_surat', $tahunIni)
+            ->max('nomor_spt');
+        $validatedData['nomor_spt'] = $lastAgenda ? $lastAgenda + 1 : 1;
 
         SuratSpt::create($validatedData);
 
@@ -74,20 +93,27 @@ class SuratSptController extends Controller
     public function update(Request $request, SuratSpt $suratSpt)
     {
         $validatedData = $request->validate([
-            'nomor_spt' => [
-                'required',
-                'string',
-                'max:255',
-                Rule::unique('surat_spts')->ignore($suratSpt->id),
-            ],
             'tanggal_surat' => 'required|date',
             'tujuan' => 'required|string|max:255',
             'maksud_perjalanan' => 'required|string',
             'pegawai_diperintahkan' => 'required|string',
             'lama_perjalanan' => 'required|string|max:255',
             'keterangan' => 'nullable|string',
-            'status' => 'required|string|in:Draft,Selesai',
         ]);
+
+        if ($request->filled('tanggal_surat')) {
+            
+            // Ambil tahun dari inputan baru dan tahun dari data lama
+            $tahunBaru = Carbon::parse($request->tanggal_surat)->year;
+            $tahunLama = Carbon::parse($suratSpt->tanggal_surat)->year;
+
+            // 2. Cek apakah tahunnya BERBEDA
+            if ($tahunBaru != $tahunLama) {
+                $lastAgenda = SuratSpt::whereYear('tanggal_surat', $tahunBaru)
+                    ->max('nomor_spt');
+                $validatedData['nomor_spt'] = $lastAgenda ? $lastAgenda + 1 : 1;
+            }
+        }
 
         $suratSpt->update($validatedData);
 

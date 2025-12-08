@@ -13,15 +13,13 @@ return new class extends Migration
     {
         Schema::create('surat_spts', function (Blueprint $table) {
             $table->id();
-            $table->string('nomor_spt')->unique();       // -> no SPT
+            $table->smallInteger('nomor_spt');       // -> no SPT
             $table->date('tanggal_surat');            // -> hari/tanggal
             $table->string('tujuan');
             $table->text('maksud_perjalanan');
-            $table->text('pegawai_diperintahkan');  // -> pegawai yang diperintahkan
+            $table->text('pegawai_diperintahkan');  
             $table->string('lama_perjalanan');
-            $table->text('keterangan')->nullable();
-            $table->string('file_surat')->nullable();      // File SPT (PDF/DOCX)
-            $table->string('status')->default('Draft'); // Draft, Selesai
+            $table->text('keterangan')->nullable();  
             $table->timestamps();
         });
     }

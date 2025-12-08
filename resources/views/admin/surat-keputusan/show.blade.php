@@ -41,16 +41,7 @@
                         <dt class="text-sm font-medium text-gray-500">Penerima</dt>
                         <dd class="text-lg font-semibold text-gray-900">{{ $surat->penerima }}</dd>
                     </div>
-                    <div>
-                        <dt class="text-sm font-medium text-gray-500">Status</dt>
-                        <dd class="text-lg font-semibold text-gray-900">
-                             @if($surat->status == 'Ditetapkan')
-                                <span class="px-3 py-1 text-sm font-semibold rounded-full bg-blue-100 text-blue-800">Ditetapkan</span>
-                            @else
-                                <span class="px-3 py-1 text-sm font-semibold rounded-full bg-gray-100 text-gray-800">Draft</span>
-                            @endif
-                        </dd>
-                    </div>
+                    
                     <div class="md:col-span-2">
                         <dt class="text-sm font-medium text-gray-500">Keterangan</dt>
                         <dd class="text-base text-gray-900">{{ $surat->keterangan ?? '-' }}</dd>

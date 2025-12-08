@@ -110,7 +110,7 @@
                             <div>
                                 <p class="text-sm text-gray-800">
                                     <span class="font-medium">{{ $surat->nomor_surat }}</span> 
-                                    dari {{ $surat->pengirim }}
+                                    dari {{ $surat->alamat_pengirim }}
                                 </p>
                                 <p class="text-xs text-gray-500">
                                     Diterima: {{ \Carbon\Carbon::parse($surat->tanggal_diterima)->diffForHumans() }}

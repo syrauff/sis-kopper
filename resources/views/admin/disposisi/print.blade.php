@@ -11,7 +11,7 @@
 
     <div class="flex items-center space-x-4 border-b-2 border-black pb-2">
         <div>
-            <img src="{{ asset('images/logo_provinsi.png') }}" alt="Logo" style="width: 1.82cm;">
+            <img src="{{ asset('images/logo_prov.png') }}" alt="Logo" style="width: 1.82cm;">
         </div>
 
         <div class="flex-1 text-center">
@@ -29,7 +29,7 @@
                 <td class="w-1/2 pl-2 border border-x-black border-y-0">
                     <div class="flex">
                         <span class="w-32">SURAT DARI</span>
-                        <span>: {{ $disposisi->suratMasuk->pengirim }}</span>
+                        <span>: {{ $disposisi->suratMasuk->alamat_pengirim }}</span>
                     </div>
                 </td>
                 <td class="w-1/2 pl-2">

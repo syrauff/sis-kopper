@@ -13,12 +13,10 @@ return new class extends Migration
     {
         Schema::create('surat_telaahs', function (Blueprint $table) {
             $table->id();
-            $table->string('nomor_surat')->unique();     // -> no
-            $table->date('tanggal_surat');          // -> hari/tanggal
+            $table->smallInteger('nomor_surat');
+            $table->date('tanggal_surat');    
             $table->string('jenis_kegiatan');
             $table->text('keterangan')->nullable();
-            // $table->string('file_surat')->nullable();  
-            $table->string('status')->default('Draft'); // Draft, Selesai
             $table->timestamps();
         });
     }

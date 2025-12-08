@@ -28,7 +28,7 @@
                 </svg>
                 Surat Masuk
             </a>
-
+            @if(auth()->user()->role == 'admin')
             <a href="{{ route('surat-keluar.index') }}"
                 class="nav-item flex items-center px-4 py-3 rounded-lg hover:bg-indigo-50 hover:text-indigo-600 transition-colors
                 {{ request()->routeIs('surat-keluar.*') ? 'bg-indigo-50 text-indigo-600' : 'text-gray-700' }}">
@@ -82,6 +82,7 @@
                 </svg>
                 Surat Telaah
             </a>
+            @endif
         </div>
     </nav>
 </div>
