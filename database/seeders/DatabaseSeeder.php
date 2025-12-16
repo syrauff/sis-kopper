@@ -38,6 +38,10 @@ class DatabaseSeeder extends Seeder
             'role' => 'kadis', // Role Kadis
         ]);
 
+        $this->call([
+            PegawaiSeeder::class,
+        ]);
+
         // SuratMasuk::factory(50)
         //     ->has(Disposisi::factory()->count(1))
         //     ->create();

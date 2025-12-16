@@ -62,6 +62,8 @@
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Alamat Pengirim</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">No. Surat</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Perihal</th>
+                            {{-- TAMBAHAN: Kolom Status --}}
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th> 
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal Diterima</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
                         </tr>
@@ -71,9 +73,25 @@
                         @forelse ($suratMasukList as $surat)
                         <tr>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $surat->nomor_agenda }}</td>
-                            <td class="px-6 py-4  text-sm text-gray-900">{{ $surat->alamat_pengirim }}</td>
+                            <td class="px-6 py-4 text-sm text-gray-900">{{ $surat->alamat_pengirim }}</td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $surat->nomor_surat }}</td>
                             <td class="px-6 py-4 text-sm text-gray-900">{{ $surat->perihal }}</td>
+                            
+                            {{-- TAMBAHAN: Logika Status --}}
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                @if($surat->disposisis->count() > 0)
+                                    {{-- Jika sudah ada data disposisi --}}
+                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                                        Sudah Disposisi
+                                    </span>
+                                @else
+                                    {{-- Jika belum ada data disposisi --}}
+                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">
+                                        Belum Disposisi
+                                    </span>
+                                @endif
+                            </td>
+
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $surat->tanggal_diterima }}</td>
                             
                             <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
@@ -88,12 +106,13 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="6" class="px-6 py-4 text-center text-sm text-gray-500">
+                            {{-- Jangan lupa ubah colspan jadi 7 karena ada tambahan kolom --}}
+                            <td colspan="7" class="px-6 py-4 text-center text-sm text-gray-500">
                                 Belum ada data surat masuk.
                             </td>
                         </tr>
                         @endforelse
-                        </tbody>
+                    </tbody>
                 </table>
             </div>
 
