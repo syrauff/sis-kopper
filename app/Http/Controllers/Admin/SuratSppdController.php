@@ -51,6 +51,7 @@ class SuratSppdController extends Controller
     public function store(Request $request)
     {
         $validatedData = $request->validate([
+            'nomor_sppd' => 'required|string|max:255|unique:surat_sppds',
             'tanggal_surat' => 'required|date',
             'tujuan' => 'required|string|max:255',
             'maksud_perjalanan' => 'required|string',
@@ -66,10 +67,10 @@ class SuratSppdController extends Controller
 
         $validatedData['pegawai_diperintahkan'] = implode("\n", $nama_pegawai_array);
 
-        $tahunIni = Carbon::parse($request->tanggal_surat)->year;
-        $lastAgenda = SuratSppd::whereYear('tanggal_surat', $tahunIni)
-            ->max('nomor_sppd');
-        $validatedData['nomor_sppd'] = $lastAgenda ? $lastAgenda + 1 : 1;
+        // $tahunIni = Carbon::parse($request->tanggal_surat)->year;
+        // $lastAgenda = SuratSppd::whereYear('tanggal_surat', $tahunIni)
+        //     ->max('nomor_sppd');
+        // $validatedData['nomor_sppd'] = $lastAgenda ? $lastAgenda + 1 : 1;
 
         SuratSppd::create($validatedData);
 
@@ -104,6 +105,7 @@ class SuratSppdController extends Controller
     public function update(Request $request, SuratSppd $suratSppd)
     {
         $validatedData = $request->validate([
+            'nomor_sppd' => 'required|string|max:255|unique:surat_sppds',
             'tanggal_surat' => 'required|date',
             'tujuan' => 'required|string|max:255',
             'maksud_perjalanan' => 'required|string',
@@ -119,17 +121,17 @@ class SuratSppdController extends Controller
 
         $validatedData['pegawai_diperintahkan'] = implode("\n", $nama_pegawai_array);
 
-        if ($request->filled('tanggal_surat')) {
-            $tahunBaru = Carbon::parse($request->tanggal_surat)->year;
-            $tahunLama = Carbon::parse($suratSppd->tanggal_surat)->year;
+        // if ($request->filled('tanggal_surat')) {
+        //     $tahunBaru = Carbon::parse($request->tanggal_surat)->year;
+        //     $tahunLama = Carbon::parse($suratSppd->tanggal_surat)->year;
 
-            // 2. Cek apakah tahunnya BERBEDA
-            if ($tahunBaru != $tahunLama) {
-                $lastAgenda = SuratSppd::whereYear('tanggal_surat', $tahunBaru)
-                    ->max('nomor_sppd');
-                $validatedData['nomor_sppd'] = $lastAgenda ? $lastAgenda + 1 : 1;
-            }
-        }
+        //     // 2. Cek apakah tahunnya BERBEDA
+        //     if ($tahunBaru != $tahunLama) {
+        //         $lastAgenda = SuratSppd::whereYear('tanggal_surat', $tahunBaru)
+        //             ->max('nomor_sppd');
+        //         $validatedData['nomor_sppd'] = $lastAgenda ? $lastAgenda + 1 : 1;
+        //     }
+        // }
 
 
         $suratSppd->update($validatedData);

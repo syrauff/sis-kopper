@@ -50,16 +50,17 @@ class SuratKeputusanController extends Controller
     {
         
         $validatedData = $request->validate([
+            'nomor_surat' => 'required|string|max:255|unique:surat_keputusans',
             'tanggal_surat' => 'required|date',
             'penerima' => 'required|string|max:255',
             'perihal' => 'required|string|max:255',
             'keterangan' => 'nullable|string',
         ]);
 
-        $tahunIni = Carbon::parse($request->tanggal_surat)->year;
-        $lastAgenda = SuratKeputusan::whereYear('tanggal_surat', $tahunIni)
-            ->max('nomor_surat');
-        $validatedData['nomor_surat'] = $lastAgenda ? $lastAgenda + 1 : 1;
+        // $tahunIni = Carbon::parse($request->tanggal_surat)->year;
+        // $lastAgenda = SuratKeputusan::whereYear('tanggal_surat', $tahunIni)
+        //     ->max('nomor_surat');
+        // $validatedData['nomor_surat'] = $lastAgenda ? $lastAgenda + 1 : 1;
 
         SuratKeputusan::create($validatedData);
 
@@ -94,23 +95,24 @@ class SuratKeputusanController extends Controller
     public function update(Request $request, SuratKeputusan $suratKeputusan)
     {
         $validatedData = $request->validate([
+            'nomor_surat' => 'required|string|max:255|unique:surat_keputusans',
             'tanggal_surat' => 'required|date',
             'penerima' => 'required|string|max:255',
             'perihal' => 'required|string|max:255',
             'keterangan' => 'nullable|string',
         ]);
 
-        if ($request->filled('tanggal_surat')) {
-            $tahunBaru = Carbon::parse($request->tanggal_surat)->year;
-            $tahunLama = Carbon::parse($suratKeputusan->tanggal_surat)->year;
+        // if ($request->filled('tanggal_surat')) {
+        //     $tahunBaru = Carbon::parse($request->tanggal_surat)->year;
+        //     $tahunLama = Carbon::parse($suratKeputusan->tanggal_surat)->year;
 
-            // 2. Cek apakah tahunnya BERBEDA
-            if ($tahunBaru != $tahunLama) {
-                $lastAgenda = SuratKeputusan::whereYear('tanggal_surat', $tahunBaru)
-                    ->max('nomor_surat');
-                $validatedData['nomor_surat'] = $lastAgenda ? $lastAgenda + 1 : 1;
-            }
-        }
+        //     // 2. Cek apakah tahunnya BERBEDA
+        //     if ($tahunBaru != $tahunLama) {
+        //         $lastAgenda = SuratKeputusan::whereYear('tanggal_surat', $tahunBaru)
+        //             ->max('nomor_surat');
+        //         $validatedData['nomor_surat'] = $lastAgenda ? $lastAgenda + 1 : 1;
+        //     }
+        // }
 
         $suratKeputusan->update($validatedData);
 

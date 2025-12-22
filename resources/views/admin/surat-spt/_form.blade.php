@@ -3,6 +3,7 @@
     <h3 class="text-sm font-semibold text-teal-800 uppercase tracking-wider mb-4 border-b border-teal-200 pb-2">Identitas Surat</h3>
     
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {{-- Input Tanggal Surat --}}
         <div>
             <label for="tanggal_surat" class="block text-sm font-medium text-gray-700 mb-1">Hari / Tanggal Surat <span class="text-red-500">*</span></label>
             <input type="date" name="tanggal_surat" id="tanggal_surat" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all bg-white" value="{{ old('tanggal_surat', $surat->tanggal_surat ?? now()->toDateString()) }}" required>
@@ -11,8 +12,20 @@
             @enderror
         </div>
         
+        {{-- Input Nomor SPT (SESUAI VALIDASI) --}}
         <div>
-             </div>
+            <label for="nomor_spt" class="block text-sm font-medium text-gray-700 mb-1">Nomor SPT <span class="text-red-500">*</span></label>
+            <div class="relative">
+                <input type="text" name="nomor_spt" id="nomor_spt" 
+                    class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all" 
+                    value="{{ old('nomor_spt', $surat->nomor_spt ?? '') }}" 
+                    required 
+                    placeholder="Contoh: 090/800/SPT/2025">
+            </div>
+            @error('nomor_spt')
+                <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+            @enderror
+        </div>
     </div>
 </div>
 
