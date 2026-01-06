@@ -20,12 +20,9 @@ class SuratMasukFactory extends Factory
             'nomor_surat' => fake()->company().'/'.fake()->randomNumber(3).'/'.fake()->month().'/'.fake()->year(),
             'tanggal_surat' => fake()->dateTimeBetween('-6 months', 'now'),
             'tanggal_diterima' => fake()->dateTimeBetween('-6 months', 'now'),
-            'pengirim' => fake()->company(),
             'perihal' => fake()->sentence(8),
-            'status' => fake()->randomElement(['Diterima', 'Pending']),
             'nomor_agenda' => fake()->randomNumber(3, true),
             'alamat_pengirim' => fake()->address(),
-            'alamat_penerima' => 'Yth. Kepala Dinas',
             'keterangan' => fake()->paragraph(1),
         ];
     }

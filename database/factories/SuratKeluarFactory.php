@@ -17,13 +17,11 @@ class SuratKeluarFactory extends Factory
     public function definition(): array
     {
         return [
-            'nomor_surat' => '500/'.fake()->randomNumber(3).'/SK/'.fake()->year(),
+            'nomor_surat' => fake()->randomNumber(3),
             'tanggal_surat' => fake()->dateTimeBetween('-6 months', 'now'),
             'tujuan' => fake()->company(),
-            'alamat_penerima' => fake()->address(),
             'perihal' => fake()->sentence(7),
             'keterangan' => fake()->sentence(2),
-            'status' => fake()->randomElement(['Draft', 'Terkirim']),
         ];
     }
 }

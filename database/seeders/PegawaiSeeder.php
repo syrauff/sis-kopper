@@ -169,7 +169,7 @@ class PegawaiSeeder extends Seeder
             ['nama' => 'Hasrul Arafah', 'nip' => '199211142025211070', 'jabatan' => 'Staf Industri', 'bidang' => 'Industri'],
             ['nama' => 'Ardin Atiki', 'nip' => '199507022025211055', 'jabatan' => 'Staf Industri', 'bidang' => 'Industri'],
             ['nama' => 'Nurhajati Husain', 'nip' => '197804122025212029', 'jabatan' => 'Staf Industri', 'bidang' => 'Industri'],
-            ['nama' => 'Wawan Mahmud, S.Kom', 'nip' => '199109232025211066', 'jabatan' => 'Staf Industri', 'bidang' => 'Industri'],
+            // ['nama' => 'Wawan Mahmud, S.Kom', 'nip' => '199109232025211066', 'jabatan' => 'Staf Industri', 'bidang' => 'Industri'],
             ['nama' => 'Nurhayati Amir', 'nip' => '199303152025212101', 'jabatan' => 'Staf Industri', 'bidang' => 'Industri'],
             ['nama' => 'Nur Alim Magu', 'nip' => '199811022025211026', 'jabatan' => 'Staf Industri', 'bidang' => 'Industri'],
             ['nama' => 'Nurhayati Taniu, STP', 'nip' => '197702032025212011', 'jabatan' => 'Staf Industri', 'bidang' => 'Industri'],
