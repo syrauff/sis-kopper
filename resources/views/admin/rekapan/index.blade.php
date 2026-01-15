@@ -4,7 +4,7 @@
 <div class="container mx-auto px-4 py-8">
     
     {{-- FORM FILTER (Disembunyikan saat Print) --}}
-    <div class="max-w-4xl mx-auto bg-white rounded-lg shadow-md overflow-hidden mb-8 no-print mt-8 pt-8">
+    <div class="max-w-4xl mx-auto bg-white rounded-lg shadow-md overflow-hidden mb-8 no-print mt-8">
         <div class="bg-teal-600 px-6 py-4 flex justify-between items-center">
             <h2 class="text-xl font-bold text-white">Filter Data Rekapan</h2>
             

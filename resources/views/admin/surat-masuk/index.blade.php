@@ -95,13 +95,28 @@
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $surat->tanggal_diterima }}</td>
                             
                             <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                <a href="{{ route('surat-masuk.show', $surat->id) }}" class="text-indigo-600 hover:text-indigo-900 mr-3">Lihat</a>
-                                <a href="{{ route('surat-masuk.edit', $surat->id) }}" class="text-blue-600 hover:text-blue-900 mr-3">Edit</a>
-                                <form action="{{ route('surat-masuk.destroy', $surat->id) }}" method="POST" class="inline" onsubmit="return confirm('Anda yakin ingin menghapus surat ini?');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="text-red-600 hover:text-red-900">Hapus</button>
-                                </form>
+                                
+                                @if(auth()->user()->role == 'kadis')
+                                    {{-- KADIS: Hanya Tombol Disposisi --}}
+                                    <a href="{{ route('surat-masuk.disposisi.create', $surat->id) }}" 
+                                       class="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 shadow-sm transition-colors">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                        </svg>
+                                        Disposisi
+                                    </a>
+
+                                @else
+                                    {{-- ADMIN / USER LAIN: Tombol CRUD Biasa --}}
+                                    <a href="{{ route('surat-masuk.show', $surat->id) }}" class="text-indigo-600 hover:text-indigo-900 mr-3">Lihat</a>
+                                    <a href="{{ route('surat-masuk.edit', $surat->id) }}" class="text-blue-600 hover:text-blue-900 mr-3">Edit</a>
+                                    <form action="{{ route('surat-masuk.destroy', $surat->id) }}" method="POST" class="inline" onsubmit="return confirm('Anda yakin ingin menghapus surat ini?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="text-red-600 hover:text-red-900">Hapus</button>
+                                    </form>
+                                @endif
+
                             </td>
                         </tr>
                         @empty

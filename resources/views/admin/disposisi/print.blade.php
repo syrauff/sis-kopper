@@ -3,11 +3,30 @@
 @section('title', 'Cetak Lembar Disposisi - ' . $disposisi->suratMasuk->nomor_surat)
 
 @section('content')
-@php
-    // Definisikan semua opsi
-    $penerimaOptions = ['SEKRETARIS', 'KEPALA BIDANG KOPERASI', 'KEPALA BIDANG UMKM', 'KEPALA BIDANG INDUSTRI', 'KEPALA BIDANG PERDAGANGAN', 'KEPALA UPTD-BPSMB'];
-    $instruksiOptions = ['TELAAH/BERI PENJELASAN/SARAN', 'PROSES LEBIH LANJUT SESUAI PERATURAN', 'BERIKAN/LAPORAN/LAKSANAKAN', 'KOORDINASIKAN/KONFIRMASIKAN', 'ACC/BUAT TANGGAPAN JAWABAN', 'KOREKSI/SEMPURNAKAN', 'WAKILI', 'AGENDAKAN', 'SIAPKAN BAHAN MATERI/SAMBUTAN', 'UMP', 'FILE SIMPAN'];
-@endphp
+    @php
+        // Definisikan semua opsi
+        $penerimaOptions = [
+            'SEKRETARIS',
+            'KEPALA BIDANG KOPERASI',
+            'KEPALA BIDANG UMKM',
+            'KEPALA BIDANG INDUSTRI',
+            'KEPALA BIDANG PERDAGANGAN',
+            'KEPALA UPTD-BPSMB',
+        ];
+        $instruksiOptions = [
+            'TELAAH/BERI PENJELASAN/SARAN',
+            'PROSES LEBIH LANJUT SESUAI PERATURAN',
+            'BERIKAN/LAPORAN/LAKSANAKAN',
+            'KOORDINASIKAN/KONFIRMASIKAN',
+            'ACC/BUAT TANGGAPAN JAWABAN',
+            'KOREKSI/SEMPURNAKAN',
+            'WAKILI',
+            'AGENDAKAN',
+            'SIAPKAN BAHAN MATERI/SAMBUTAN',
+            'UMP',
+            'FILE SIMPAN',
+        ];
+    @endphp
 
     <div class="flex items-center space-x-4 border-b-2 border-black pb-2">
         <div>
@@ -35,7 +54,8 @@
                 <td class="w-1/2 pl-2">
                     <div class="flex">
                         <span class="w-32">DITERIMA TGL</span>
-                        <span>: {{ \Carbon\Carbon::parse($disposisi->suratMasuk->tanggal_diterima)->format('d-m-Y') }}</span>
+                        <span>:
+                            {{ \Carbon\Carbon::parse($disposisi->suratMasuk->tanggal_diterima)->format('d-m-Y') }}</span>
                     </div>
                 </td>
             </tr>
@@ -63,7 +83,8 @@
                 <td class="w-1/2 pl-2">
                     <div class="flex">
                         <span class="w-32">SIFAT SURAT</span>
-                        <span>: -</span> </div>
+                        <span>: -</span>
+                    </div>
                 </td>
             </tr>
             <tr>
@@ -80,30 +101,33 @@
     <hr class="">
     <h4 class="font border-x-black border border-t-0 border-b-black py-1">DITERUSKAN KEPADA YTH. SDR :</h4>
     <div class="flex border-b border-b-black">
-        
+
         <div class="w-1/2 pl-4 pt-2 border-l border-l-black">
             <div class="space-y-2 text-sm">
                 @foreach ($penerimaOptions as $item)
-                <div class="flex items-center">
-                    <div class="w-5 h-5 border border-black mr-2 flex items-center justify-center">
-                        {{-- @if(in_array($item, $disposisi->diteruskan_kepada))
-                            <span class="font-bold">✓</span> @endif --}}
+                    <div class="flex items-center">
+                        <div class="w-5 h-5 border border-black mr-2 flex items-center justify-center">
+                            @if (in_array($item, $disposisi->diteruskan_kepada))
+                                <span class="font-bold">✓</span>
+                            @endif
+                        </div>
+                        <span>{{ $item }}</span>
                     </div>
-                    <span>{{ $item }}</span>
-                </div>
                 @endforeach
             </div>
         </div>
 
         <div class="w-1/2 border border-x-black">
-            <div class="space-y-2 text-sm pt-2 border-l pl-4 pb-2"> @foreach ($instruksiOptions as $item)
-                <div class="flex items-center">
-                    <div class="w-5 h-5 border border-black  mr-2 flex items-center justify-center">
-                        {{-- @if(in_array($item, $disposisi->instruksi))
-                            <span class="font-bold">✓</span> @endif --}}
+            <div class="space-y-2 text-sm pt-2 border-l pl-4 pb-2">
+                @foreach ($instruksiOptions as $item)
+                    <div class="flex items-center">
+                        <div class="w-5 h-5 border border-black  mr-2 flex items-center justify-center">
+                            @if (in_array($item, $disposisi->instruksi))
+                                <span class="font-bold">✓</span>
+                            @endif
+                        </div>
+                        <span>{{ $item }}</span>
                     </div>
-                    <span>{{ $item }}</span>
-                </div>
                 @endforeach
             </div>
         </div>
@@ -118,7 +142,7 @@
         </div>
 
         <div class="w-1/3 flex flex-col">
-            
+
             <div class="flex-1 border-b border-black min-h-[250px]">
             </div>
 
@@ -126,7 +150,8 @@
                 <div class="text-center">
                     <p>Gorontalo, {{ \Carbon\Carbon::parse($disposisi->tanggal_disposisi)->translatedFormat('d F Y') }}</p>
                     <p class="font-bold">Kepala Dinas</p>
-                    <br><br> <p class="font-bold underline">Drs. Risjon Sunge, M.Si.</p>
+                    <br><br>
+                    <p class="font-bold underline">Drs. Risjon Sunge, M.Si.</p>
                     <p>NIP. 196909241989021001</p>
                 </div>
             </div>
